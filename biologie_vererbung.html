@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vererbung – Biologie Klasse 10</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Crimson+Pro:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f1923;
+    --surface: #162030;
+    --surface2: #1e2e42;
+    --accent: #38c9a0;
+    --accent2: #f5a623;
+    --accent3: #e05c8a;
+    --accent4: #6c9eff;
+    --text: #e8f0f7;
+    --text2: #8fa8c2;
+    --correct: #38c9a0;
+    --wrong: #e05c8a;
+    --radius: 14px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: linear-gradient(135deg, #0d2137 0%, #1a3a5c 50%, #0d2137 100%);
+    border-bottom: 2px solid var(--accent);
+    padding: 20px 30px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  header .dna { font-size: 2rem; }
+  header h1 { font-size: 1.4rem; font-weight: 900; color: var(--accent); letter-spacing: -0.5px; }
+  header p { font-size: 0.8rem; color: var(--text2); }
+
+  /* ── NAV ── */
+  nav {
+    display: flex;
+    gap: 8px;
+    padding: 16px 30px;
+    overflow-x: auto;
+    background: var(--surface);
+    border-bottom: 1px solid #1e3a55;
+  }
+  nav button {
+    padding: 8px 18px;
+    border-radius: 50px;
+    border: 2px solid transparent;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 700;
+    font-size: 0.85rem;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.2s;
+    background: var(--surface2);
+    color: var(--text2);
+  }
+  nav button:hover { border-color: var(--accent4); color: var(--accent4); }
+  nav button.active { background: var(--accent); color: #0f1923; border-color: var(--accent); }
+
+  /* ── MAIN ── */
+  main { max-width: 860px; margin: 0 auto; padding: 30px 20px 60px; }
+
+  .section { display: none; }
+  .section.active { display: block; animation: fadeIn 0.3s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* ── CARDS ── */
+  .card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 24px;
+    margin-bottom: 20px;
+    border: 1px solid #1e3a55;
+  }
+  .card h2 {
+    font-size: 1.25rem;
+    font-weight: 800;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .card p, .card li { color: var(--text2); line-height: 1.7; font-size: 0.95rem; }
+  .card ul { padding-left: 20px; margin-top: 8px; }
+  .card li { margin-bottom: 6px; }
+
+  .highlight {
+    background: linear-gradient(135deg, #1a3a5c, #162030);
+    border-left: 4px solid var(--accent);
+    border-radius: 0 var(--radius) var(--radius) 0;
+    padding: 14px 18px;
+    margin: 12px 0;
+    color: var(--text) !important;
+    font-weight: 600;
+  }
+  .highlight.orange { border-left-color: var(--accent2); }
+  .highlight.pink { border-left-color: var(--accent3); }
+  .highlight.blue { border-left-color: var(--accent4); }
+
+  .tag {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 50px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    margin: 2px;
+  }
+  .tag.green { background: #0d3326; color: var(--accent); }
+  .tag.orange { background: #3a2a0d; color: var(--accent2); }
+  .tag.pink { background: #3a0d1e; color: var(--accent3); }
+  .tag.blue { background: #0d1e3a; color: var(--accent4); }
+
+  /* ── PUNNETT SQUARE ── */
+  .punnett-wrap { overflow-x: auto; }
+  .punnett {
+    border-collapse: collapse;
+    margin: 16px auto;
+  }
+  .punnett td, .punnett th {
+    width: 70px; height: 60px;
+    text-align: center;
+    font-weight: 800;
+    font-size: 1.1rem;
+    border: 2px solid #1e3a55;
+    border-radius: 4px;
+  }
+  .punnett th { background: var(--surface2); color: var(--accent4); font-size: 1.3rem; }
+  .punnett .dom { color: var(--accent); background: #0d2e20; }
+  .punnett .het { color: var(--accent2); background: #2e1f0d; }
+  .punnett .rez { color: var(--accent3); background: #2e0d1e; }
+
+  /* ── QUIZ ── */
+  .quiz-q {
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 22px;
+    margin-bottom: 18px;
+    border: 1px solid #1e3a55;
+  }
+  .quiz-q .q-text {
+    font-weight: 700;
+    font-size: 1rem;
+    margin-bottom: 14px;
+    line-height: 1.5;
+  }
+  .q-num {
+    display: inline-block;
+    background: var(--accent4);
+    color: #0f1923;
+    border-radius: 50%;
+    width: 26px; height: 26px;
+    text-align: center;
+    line-height: 26px;
+    font-weight: 900;
+    font-size: 0.85rem;
+    margin-right: 8px;
+    flex-shrink: 0;
+  }
+  .answers { display: grid; gap: 8px; }
+  .answers button {
+    padding: 10px 16px;
+    border-radius: 10px;
+    border: 2px solid #1e3a55;
+    background: var(--surface2);
+    color: var(--text);
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .answers button:hover:not(:disabled) { border-color: var(--accent4); background: #1a2e45; }
+  .answers button.correct { border-color: var(--correct); background: #0d2e20; color: var(--correct); }
+  .answers button.wrong { border-color: var(--wrong); background: #2e0d1e; color: var(--wrong); }
+  .answers button:disabled { cursor: default; }
+  .feedback {
+    margin-top: 10px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    display: none;
+  }
+  .feedback.show { display: block; }
+  .feedback.ok { background: #0d2e20; color: var(--correct); border: 1px solid var(--correct); }
+  .feedback.nope { background: #2e0d1e; color: var(--wrong); border: 1px solid var(--wrong); }
+
+  .quiz-score {
+    text-align: center;
+    padding: 20px;
+    background: var(--surface2);
+    border-radius: var(--radius);
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin-bottom: 20px;
+    border: 1px solid var(--accent);
+  }
+  .quiz-score span { color: var(--accent); font-size: 1.6rem; }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #0f1923;
+    border: none;
+    padding: 12px 28px;
+    border-radius: 50px;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 800;
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: inline-block;
+    margin-top: 12px;
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(56,201,160,0.3); }
+
+  /* ── FAMILY TREE ── */
+  .tree-svg-wrap { overflow-x: auto; }
+  svg.tree { display: block; margin: 0 auto; }
+
+  /* ── INTERACTIVE CROSS ── */
+  .cross-tool {
+    background: var(--surface2);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-top: 14px;
+  }
+  .cross-row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-bottom: 14px; }
+  .cross-row label { font-weight: 700; color: var(--text2); font-size: 0.9rem; min-width: 80px; }
+  .cross-row select, .cross-row input {
+    background: var(--surface);
+    border: 2px solid #1e3a55;
+    color: var(--text);
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 700;
+  }
+  .cross-row select:focus, .cross-row input:focus { outline: none; border-color: var(--accent4); }
+  #cross-result { margin-top: 14px; }
+
+  /* ── SECTION TITLE ── */
+  .sec-title {
+    font-size: 1.7rem;
+    font-weight: 900;
+    margin-bottom: 6px;
+    color: var(--text);
+  }
+  .sec-sub {
+    color: var(--text2);
+    font-size: 0.9rem;
+    margin-bottom: 24px;
+  }
+
+  /* ── PROGRESS BAR ── */
+  .progress-bar-wrap { background: var(--surface2); border-radius: 50px; height: 8px; margin-bottom: 20px; }
+  .progress-bar { height: 8px; border-radius: 50px; background: linear-gradient(90deg, var(--accent), var(--accent4)); transition: width 0.4s; }
+
+  /* Responsive */
+  @media(max-width:600px) {
+    header h1 { font-size: 1.1rem; }
+    .sec-title { font-size: 1.3rem; }
+    .punnett td, .punnett th { width: 50px; height: 50px; font-size: 0.9rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="dna">🧬</div>
+  <div>
+    <h1>Vererbung & Genetik</h1>
+    <p>Biologie · Klasse 10 · Hauptschule</p>
+  </div>
+</header>
+
+<nav id="mainnav">
+  <button class="active" data-target="s1">🧬 Was wird vererbt?</button>
+  <button data-target="s2">📐 Mendelsche Regeln</button>
+  <button data-target="s3">🌳 Stammbaumanalyse</button>
+  <button data-target="s4">🔬 Kreuzungs-Tool</button>
+  <button data-target="s5">✅ Quiz</button>
+</nav>
+
+<main>
+
+<!-- ═══════════════════════════════════════════
+     SECTION 1: WAS WIRD VERERBT?
+════════════════════════════════════════════ -->
+<div id="s1" class="section active">
+  <div class="sec-title">🧬 Was wird vererbt?</div>
+  <div class="sec-sub">Grundlagen der Vererbung – von Eltern zu Kindern</div>
+
+  <div class="card">
+    <h2>🔑 Die wichtigsten Begriffe</h2>
+    <div class="highlight">
+      <strong>Gen</strong> = Bauanleitung für ein Merkmal (z.&nbsp;B. Augenfarbe)<br>
+      <strong>Allel</strong> = verschiedene Varianten eines Gens (z.&nbsp;B. braun oder blau)<br>
+      <strong>Chromosom</strong> = trägt viele Gene; der Mensch hat <strong>46 Chromosomen</strong> (23 Paare)
+    </div>
+    <div class="highlight orange">
+      <strong>Genotyp</strong> = die genetische Information (was in den Genen steht)<br>
+      <strong>Phänotyp</strong> = das sichtbare Merkmal (was man wirklich sieht)
+    </div>
+    <p style="margin-top:10px;">Beispiel: Jemand hat den Genotyp <strong>Bb</strong> (ein Allel für braune, eins für blaue Augen) – sein Phänotyp ist aber braune Augen, weil braun <em>dominant</em> ist.</p>
+  </div>
+
+  <div class="card">
+    <h2>✅ Was wird vererbt?</h2>
+    <ul>
+      <li>Körpermerkmale: Augenfarbe, Haarfarbe, Blutgruppe, Körpergröße (teilweise)</li>
+      <li>Erbkrankheiten: z.&nbsp;B. Mukoviszidose, Rot-Grün-Blindheit</li>
+      <li>Talente & Begabungen: <em>teilweise</em> genetisch beeinflusst</li>
+    </ul>
+    <div class="highlight" style="margin-top:14px;">
+      🔑 <strong>Weg der Vererbung:</strong> Eltern geben je einen Satz Chromosomen weiter → Kind hat wieder 46.
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>❌ Was wird NICHT vererbt?</h2>
+    <ul>
+      <li>Erworbene Eigenschaften: z.&nbsp;B. Muskeln durch Sport, Narben, Tattoos</li>
+      <li>Sprachen, Wissen, Gewohnheiten</li>
+      <li>Verletzungen der Eltern</li>
+    </ul>
+    <div class="highlight pink">
+      ⚠️ Nur Veränderungen in den <strong>Keimzellen</strong> (Eizelle, Spermien) können vererbt werden – nicht Veränderungen im Körper!
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>🔠 Dominant & Rezessiv</h2>
+    <p>Jeder Mensch hat <strong>zwei Allele</strong> pro Gen (eines von Mama, eines von Papa).</p>
+    <div style="margin-top:12px; display:flex; gap:12px; flex-wrap:wrap;">
+      <div style="flex:1;min-width:200px;background:var(--surface2);border-radius:10px;padding:14px;border:1px solid #1e3a55;">
+        <div class="tag green">Dominant</div>
+        <p style="margin-top:8px;font-size:0.9rem;">Setzt sich immer durch, auch wenn nur <strong>ein</strong> Allel vorhanden ist.<br>Schreibweise: <strong>Großbuchstabe</strong> (z.&nbsp;B. <strong>A</strong>)</p>
+      </div>
+      <div style="flex:1;min-width:200px;background:var(--surface2);border-radius:10px;padding:14px;border:1px solid #1e3a55;">
+        <div class="tag pink">Rezessiv</div>
+        <p style="margin-top:8px;font-size:0.9rem;">Zeigt sich nur, wenn <strong>beide</strong> Allele rezessiv sind.<br>Schreibweise: <strong>Kleinbuchstabe</strong> (z.&nbsp;B. <strong>a</strong>)</p>
+      </div>
+    </div>
+    <div class="highlight blue" style="margin-top:14px;">
+      <strong>Beispiel Augenfarbe:</strong><br>
+      <span class="tag green">B</span> = braun (dominant) &nbsp;&nbsp; <span class="tag blue">b</span> = blau (rezessiv)<br>
+      BB → braune Augen &nbsp;|&nbsp; Bb → braune Augen &nbsp;|&nbsp; bb → blaue Augen
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>🧩 Homozygot & Heterozygot</h2>
+    <div style="display:flex; gap:12px; flex-wrap:wrap; margin-top:4px;">
+      <div style="flex:1;min-width:180px;background:var(--surface2);border-radius:10px;padding:14px;text-align:center;">
+        <div class="tag green">Homozygot dominant</div>
+        <div style="font-size:2rem;margin:8px 0;">BB</div>
+        <p style="font-size:0.85rem;color:var(--text2);">Beide Allele gleich, dominant</p>
+      </div>
+      <div style="flex:1;min-width:180px;background:var(--surface2);border-radius:10px;padding:14px;text-align:center;">
+        <div class="tag orange">Heterozygot</div>
+        <div style="font-size:2rem;margin:8px 0;">Bb</div>
+        <p style="font-size:0.85rem;color:var(--text2);">Zwei verschiedene Allele – gilt als Träger!</p>
+      </div>
+      <div style="flex:1;min-width:180px;background:var(--surface2);border-radius:10px;padding:14px;text-align:center;">
+        <div class="tag pink">Homozygot rezessiv</div>
+        <div style="font-size:2rem;margin:8px 0;">bb</div>
+        <p style="font-size:0.85rem;color:var(--text2);">Beide Allele gleich, rezessiv → Merkmal sichtbar</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     SECTION 2: MENDELSCHE REGELN
+════════════════════════════════════════════ -->
+<div id="s2" class="section">
+  <div class="sec-title">📐 Mendelsche Regeln</div>
+  <div class="sec-sub">Gregor Mendel entdeckte diese Regeln 1866 durch Erbsenversuche</div>
+
+  <div class="card">
+    <h2>1️⃣ Uniformitätsregel <span style="font-size:0.8rem;color:var(--text2);">(1. Mendelsche Regel)</span></h2>
+    <div class="highlight">
+      Kreuzt man zwei <strong>reinerbige</strong> Eltern, die sich in einem Merkmal unterscheiden, sind alle Nachkommen der F1-Generation <strong>gleich</strong> (uniform).
+    </div>
+    <p style="margin-top:10px;"><strong>Beispiel:</strong> Braune Augen × blaue Augen (reinerbig)</p>
+    <div class="punnett-wrap" style="margin-top:16px;">
+      <table class="punnett">
+        <tr>
+          <th></th><th>B</th><th>B</th>
+        </tr>
+        <tr>
+          <th>b</th>
+          <td class="het">Bb</td><td class="het">Bb</td>
+        </tr>
+        <tr>
+          <th>b</th>
+          <td class="het">Bb</td><td class="het">Bb</td>
+        </tr>
+      </table>
+    </div>
+    <p>→ 100% Bb = alle braune Augen <span class="tag orange">Heterozygot</span></p>
+  </div>
+
+  <div class="card">
+    <h2>2️⃣ Spaltungsregel <span style="font-size:0.8rem;color:var(--text2);">(2. Mendelsche Regel)</span></h2>
+    <div class="highlight orange">
+      Kreuzt man zwei <strong>heterozygote</strong> F1-Nachkommen miteinander, spalten sich die Merkmale in der F2-Generation im Verhältnis <strong>3:1</strong> auf.
+    </div>
+    <p style="margin-top:10px;"><strong>Beispiel:</strong> Bb × Bb</p>
+    <div class="punnett-wrap" style="margin-top:16px;">
+      <table class="punnett">
+        <tr><th></th><th>B</th><th>b</th></tr>
+        <tr>
+          <th>B</th>
+          <td class="dom">BB</td><td class="het">Bb</td>
+        </tr>
+        <tr>
+          <th>b</th>
+          <td class="het">Bb</td><td class="rez">bb</td>
+        </tr>
+      </table>
+    </div>
+    <p>→ <span class="tag green">BB</span> 25% &nbsp; <span class="tag orange">Bb</span> 50% &nbsp; <span class="tag pink">bb</span> 25%</p>
+    <p style="margin-top:6px;">Phänotyp: <strong>3× braun</strong> : <strong>1× blau</strong> (3:1 Verhältnis)</p>
+  </div>
+
+  <div class="card">
+    <h2>3️⃣ Unabhängigkeitsregel <span style="font-size:0.8rem;color:var(--text2);">(3. Mendelsche Regel)</span></h2>
+    <div class="highlight blue">
+      Gene auf <strong>verschiedenen Chromosomen</strong> werden <strong>unabhängig voneinander</strong> vererbt und kombiniert.
+    </div>
+    <p style="margin-top:10px;">Merkmale wie Augenfarbe und Haarfarbe werden unabhängig vererbt – die Kombination ist zufällig.</p>
+    <div class="highlight" style="margin-top:12px;">
+      ⚠️ <strong>Wichtig:</strong> Diese Regel gilt nur für Gene auf <em>verschiedenen</em> Chromosomen!
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>🧮 Erbquadrat (Punnett-Quadrat) – Methode</h2>
+    <p>Das Punnett-Quadrat hilft, alle möglichen Genotypen der Nachkommen vorherzusagen.</p>
+    <div style="background:var(--surface2);border-radius:10px;padding:16px;margin-top:12px;">
+      <p style="font-weight:700;margin-bottom:8px;color:var(--accent);">Anleitung:</p>
+      <ol style="padding-left:20px;color:var(--text2);font-size:0.9rem;line-height:2;">
+        <li>Allele von Elternteil 1 oben aufschreiben</li>
+        <li>Allele von Elternteil 2 links aufschreiben</li>
+        <li>Felder ausfüllen: Buchstabe von oben + Buchstabe von links</li>
+        <li>Großbuchstaben immer zuerst schreiben!</li>
+        <li>Verhältnis der Genotypen/Phänotypen auszählen</li>
+      </ol>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     SECTION 3: STAMMBAUM
+════════════════════════════════════════════ -->
+<div id="s3" class="section">
+  <div class="sec-title">🌳 Stammbaumanalyse</div>
+  <div class="sec-sub">Erbgänge erkennen und Genotypen bestimmen</div>
+
+  <div class="card">
+    <h2>📖 Symbole im Stammbaum</h2>
+    <div style="display:flex;gap:20px;flex-wrap:wrap;margin-top:8px;">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <svg width="36" height="36"><circle cx="18" cy="18" r="16" fill="none" stroke="#6c9eff" stroke-width="3"/></svg>
+        <span style="font-size:0.9rem;">Weiblich (nicht betroffen)</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <svg width="36" height="36"><circle cx="18" cy="18" r="16" fill="#e05c8a" stroke="#e05c8a" stroke-width="2"/></svg>
+        <span style="font-size:0.9rem;">Weiblich (betroffen)</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <svg width="36" height="36"><rect x="3" y="3" width="30" height="30" fill="none" stroke="#6c9eff" stroke-width="3"/></svg>
+        <span style="font-size:0.9rem;">Männlich (nicht betroffen)</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <svg width="36" height="36"><rect x="3" y="3" width="30" height="30" fill="#e05c8a" stroke="#e05c8a" stroke-width="2"/></svg>
+        <span style="font-size:0.9rem;">Männlich (betroffen)</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <svg width="36" height="36"><circle cx="18" cy="18" r="16" fill="none" stroke="#6c9eff" stroke-width="3"/><circle cx="18" cy="18" r="8" fill="#6c9eff"/></svg>
+        <span style="font-size:0.9rem;">Trägerin (Konduktorin)</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>🔍 Autosomal vs. Gonosomal</h2>
+    <div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:6px;">
+      <div style="flex:1;min-width:220px;background:var(--surface2);border-radius:10px;padding:16px;border-left:4px solid var(--accent4);">
+        <div class="tag blue">Autosomal</div>
+        <p style="margin-top:8px;font-size:0.9rem;color:var(--text2);">Gen liegt auf einem <strong>Körperchromosom</strong> (Chromosom 1–22).<br>Männer und Frauen sind gleich häufig betroffen.</p>
+        <p style="margin-top:8px;font-size:0.9rem;"><strong>Beispiel:</strong> Blutgruppe, Mukoviszidose</p>
+      </div>
+      <div style="flex:1;min-width:220px;background:var(--surface2);border-radius:10px;padding:16px;border-left:4px solid var(--accent3);">
+        <div class="tag pink">Gonosomal (X-chromosomal)</div>
+        <p style="margin-top:8px;font-size:0.9rem;color:var(--text2);">Gen liegt auf dem <strong>X-Chromosom</strong>.<br>Männer (<strong>XY</strong>) haben nur ein X → kein „Ersatz".<br>Frauen (<strong>XX</strong>) können Trägerinnen sein.</p>
+        <p style="margin-top:8px;font-size:0.9rem;"><strong>Beispiel:</strong> Rot-Grün-Blindheit, Bluterkrankheit</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>📊 Beispiel-Stammbaum: Autosomal-rezessiv</h2>
+    <p style="margin-bottom:14px;font-size:0.9rem;color:var(--text2);">Mukoviszidose – Gen: <span class="tag green">M</span> gesund (dominant) &nbsp; <span class="tag pink">m</span> krank (rezessiv)</p>
+    <div class="tree-svg-wrap">
+      <svg class="tree" viewBox="0 0 520 280" width="100%" style="max-width:520px;">
+        <!-- Generation I -->
+        <text x="30" y="55" fill="#8fa8c2" font-size="13" font-family="Nunito">Generation I</text>
+        <!-- Vater I (Träger) -->
+        <rect x="140" y="60" width="44" height="44" rx="4" fill="none" stroke="#6c9eff" stroke-width="3"/>
+        <text x="162" y="87" text-anchor="middle" fill="#6c9eff" font-size="12" font-family="Nunito" font-weight="700">Mm</text>
+        <!-- Mutter I (Trägerin) -->
+        <circle cx="320" cy="82" r="22" fill="none" stroke="#6c9eff" stroke-width="3"/>
+        <circle cx="320" cy="82" r="10" fill="#6c9eff"/>
+        <text x="320" y="87" text-anchor="middle" fill="#0f1923" font-size="11" font-family="Nunito" font-weight="700">Mm</text>
+        <!-- Verbindungslinie I -->
+        <line x1="184" y1="82" x2="298" y2="82" stroke="#2a4a6a" stroke-width="2"/>
+        <line x1="241" y1="82" x2="241" y2="140" stroke="#2a4a6a" stroke-width="2"/>
+        <!-- Labels I -->
+        <text x="162" y="120" text-anchor="middle" fill="#8fa8c2" font-size="11" font-family="Nunito">Vater</text>
+        <text x="320" y="120" text-anchor="middle" fill="#8fa8c2" font-size="11" font-family="Nunito">Mutter</text>
+
+        <!-- Generation II -->
+        <text x="30" y="165" fill="#8fa8c2" font-size="13" font-family="Nunito">Generation II</text>
+        <!-- Kind1 gesund MM -->
+        <rect x="80" y="140" width="44" height="44" rx="4" fill="none" stroke="#38c9a0" stroke-width="2.5"/>
+        <text x="102" y="167" text-anchor="middle" fill="#38c9a0" font-size="12" font-family="Nunito" font-weight="700">MM</text>
+        <!-- Kind2 Trägerin -->
+        <circle cx="175" cy="162" r="22" fill="none" stroke="#6c9eff" stroke-width="2.5"/>
+        <circle cx="175" cy="162" r="10" fill="#6c9eff"/>
+        <text x="175" y="167" text-anchor="middle" fill="#0f1923" font-size="11" font-family="Nunito" font-weight="700">Mm</text>
+        <!-- Kind3 krank mm -->
+        <rect x="262" y="140" width="44" height="44" rx="4" fill="#e05c8a" stroke="#e05c8a" stroke-width="2"/>
+        <text x="284" y="167" text-anchor="middle" fill="#fff" font-size="12" font-family="Nunito" font-weight="700">mm</text>
+        <!-- Kind4 Träger -->
+        <rect x="360" y="140" width="44" height="44" rx="4" fill="none" stroke="#f5a623" stroke-width="2.5" stroke-dasharray="6,3"/>
+        <text x="382" y="167" text-anchor="middle" fill="#f5a623" font-size="12" font-family="Nunito" font-weight="700">Mm</text>
+
+        <!-- Verbindungslinien II -->
+        <line x1="102" y1="140" x2="241" y2="140" stroke="#2a4a6a" stroke-width="1.5"/>
+        <line x1="175" y1="140" x2="241" y2="140" stroke="#2a4a6a" stroke-width="1.5"/>
+        <line x1="284" y1="140" x2="241" y2="140" stroke="#2a4a6a" stroke-width="1.5"/>
+        <line x1="382" y1="140" x2="382" y2="140" stroke="#2a4a6a" stroke-width="1.5"/>
+        <line x1="241" y1="140" x2="382" y2="140" stroke="#2a4a6a" stroke-width="1.5"/>
+
+        <!-- Labels II -->
+        <text x="102" y="202" text-anchor="middle" fill="#38c9a0" font-size="11" font-family="Nunito">gesund</text>
+        <text x="175" y="202" text-anchor="middle" fill="#6c9eff" font-size="11" font-family="Nunito">Trägerin</text>
+        <text x="284" y="202" text-anchor="middle" fill="#e05c8a" font-size="11" font-family="Nunito">krank ⚠️</text>
+        <text x="382" y="202" text-anchor="middle" fill="#f5a623" font-size="11" font-family="Nunito">Träger</text>
+
+        <!-- Wahrscheinlichkeiten -->
+        <text x="260" y="240" text-anchor="middle" fill="#8fa8c2" font-size="12" font-family="Nunito">Wahrscheinlichkeit: 25% MM · 50% Mm · 25% mm</text>
+      </svg>
+    </div>
+    <div class="highlight" style="margin-top:12px;">
+      🔎 <strong>Erkennungszeichen autosomal-rezessiv:</strong> Kranke Kinder trotz gesunder Eltern → Eltern sind Träger (heterozygot)!
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>📊 Beispiel-Stammbaum: X-chromosomal-rezessiv</h2>
+    <p style="margin-bottom:14px;font-size:0.9rem;color:var(--text2);">Rot-Grün-Blindheit – Gen auf X-Chromosom: <span class="tag green">X<sup>R</sup></span> sehend &nbsp; <span class="tag pink">X<sup>r</sup></span> blind</p>
+    <div class="tree-svg-wrap">
+      <svg class="tree" viewBox="0 0 480 280" width="100%" style="max-width:480px;">
+        <!-- Gen I -->
+        <text x="20" y="55" fill="#8fa8c2" font-size="13" font-family="Nunito">Generation I</text>
+        <rect x="130" y="60" width="48" height="48" rx="4" fill="none" stroke="#38c9a0" stroke-width="3"/>
+        <text x="154" y="89" text-anchor="middle" fill="#38c9a0" font-size="11" font-family="Nunito" font-weight="700">X^R Y</text>
+        <circle cx="310" cy="84" r="24" fill="none" stroke="#6c9eff" stroke-width="3"/>
+        <circle cx="310" cy="84" r="11" fill="#6c9eff"/>
+        <text x="310" y="89" text-anchor="middle" fill="#0f1923" font-size="10" font-family="Nunito" font-weight="700">X^R X^r</text>
+        <line x1="178" y1="84" x2="286" y2="84" stroke="#2a4a6a" stroke-width="2"/>
+        <line x1="232" y1="84" x2="232" y2="145" stroke="#2a4a6a" stroke-width="2"/>
+        <text x="154" y="126" text-anchor="middle" fill="#8fa8c2" font-size="11" font-family="Nunito">Vater</text>
+        <text x="310" y="124" text-anchor="middle" fill="#8fa8c2" font-size="11" font-family="Nunito">Trägerin</text>
+
+        <!-- Gen II -->
+        <text x="20" y="168" fill="#8fa8c2" font-size="13" font-family="Nunito">Generation II</text>
+        <line x1="80" y1="145" x2="390" y2="145" stroke="#2a4a6a" stroke-width="1.5"/>
+        <!-- Tochter gesund -->
+        <circle cx="80" cy="170" r="20" fill="none" stroke="#38c9a0" stroke-width="2.5"/>
+        <text x="80" y="175" text-anchor="middle" fill="#38c9a0" font-size="10" font-family="Nunito" font-weight="700">X^R X^R</text>
+        <!-- Tochter Trägerin -->
+        <circle cx="175" cy="170" r="20" fill="none" stroke="#6c9eff" stroke-width="2.5"/>
+        <circle cx="175" cy="170" r="9" fill="#6c9eff"/>
+        <text x="175" y="175" text-anchor="middle" fill="#0f1923" font-size="10" font-family="Nunito" font-weight="700">X^R X^r</text>
+        <!-- Sohn gesund -->
+        <rect x="250" y="150" width="40" height="40" rx="4" fill="none" stroke="#38c9a0" stroke-width="2.5"/>
+        <text x="270" y="175" text-anchor="middle" fill="#38c9a0" font-size="10" font-family="Nunito" font-weight="700">X^R Y</text>
+        <!-- Sohn blind -->
+        <rect x="355" y="150" width="40" height="40" rx="4" fill="#e05c8a" stroke="#e05c8a"/>
+        <text x="375" y="175" text-anchor="middle" fill="#fff" font-size="10" font-family="Nunito" font-weight="700">X^r Y</text>
+
+        <line x1="80" y1="150" x2="80" y2="145" stroke="#2a4a6a" stroke-width="1.5"/>
+        <line x1="175" y1="150" x2="175" y2="145" stroke="#2a4a6a" stroke-width="1.5"/>
+        <line x1="270" y1="150" x2="270" y2="145" stroke="#2a4a6a" stroke-width="1.5"/>
+        <line x1="375" y1="150" x2="375" y2="145" stroke="#2a4a6a" stroke-width="1.5"/>
+
+        <text x="80" y="210" text-anchor="middle" fill="#38c9a0" font-size="10" font-family="Nunito">gesunde ♀</text>
+        <text x="175" y="210" text-anchor="middle" fill="#6c9eff" font-size="10" font-family="Nunito">Trägerin ♀</text>
+        <text x="270" y="210" text-anchor="middle" fill="#38c9a0" font-size="10" font-family="Nunito">gesunder ♂</text>
+        <text x="375" y="210" text-anchor="middle" fill="#e05c8a" font-size="10" font-family="Nunito">blind ♂ ⚠️</text>
+
+        <text x="240" y="250" text-anchor="middle" fill="#8fa8c2" font-size="12" font-family="Nunito">50% der Söhne betroffen · Töchter nie betroffen</text>
+      </svg>
+    </div>
+    <div class="highlight pink" style="margin-top:12px;">
+      🔎 <strong>Erkennungszeichen X-chromosomal-rezessiv:</strong> Männer viel häufiger betroffen als Frauen! Töchter können Trägerinnen sein.
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>🗺️ Übersicht: Alle Erbgänge</h2>
+    <div style="overflow-x:auto;">
+      <table style="width:100%;border-collapse:collapse;font-size:0.88rem;">
+        <thead>
+          <tr style="background:var(--surface2);">
+            <th style="padding:10px;text-align:left;border:1px solid #1e3a55;color:var(--accent);">Erbgang</th>
+            <th style="padding:10px;text-align:left;border:1px solid #1e3a55;color:var(--accent);">Kennzeichen</th>
+            <th style="padding:10px;text-align:left;border:1px solid #1e3a55;color:var(--accent);">Beispiel</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="padding:10px;border:1px solid #1e3a55;"><span class="tag blue">Autosomal dominant</span></td>
+            <td style="padding:10px;border:1px solid #1e3a55;color:var(--text2);">Erkrankte in jeder Generation, ♂ = ♀ betroffen</td>
+            <td style="padding:10px;border:1px solid #1e3a55;color:var(--text2);">Chorea Huntington</td>
+          </tr>
+          <tr>
+            <td style="padding:10px;border:1px solid #1e3a55;"><span class="tag green">Autosomal rezessiv</span></td>
+            <td style="padding:10px;border:1px solid #1e3a55;color:var(--text2);">Gesunde Eltern, kranke Kinder möglich; ♂ = ♀</td>
+            <td style="padding:10px;border:1px solid #1e3a55;color:var(--text2);">Mukoviszidose</td>
+          </tr>
+          <tr>
+            <td style="padding:10px;border:1px solid #1e3a55;"><span class="tag pink">X-chrom. rezessiv</span></td>
+            <td style="padding:10px;border:1px solid #1e3a55;color:var(--text2);">Söhne häufiger betroffen; Töchter = Trägerinnen</td>
+            <td style="padding:10px;border:1px solid #1e3a55;color:var(--text2);">Rot-Grün-Blindheit, Bluterkrankheit</td>
+          </tr>
+          <tr>
+            <td style="padding:10px;border:1px solid #1e3a55;"><span class="tag orange">X-chrom. dominant</span></td>
+            <td style="padding:10px;border:1px solid #1e3a55;color:var(--text2);">Töchter erkrankter Väter alle betroffen</td>
+            <td style="padding:10px;border:1px solid #1e3a55;color:var(--text2);">Rachitis Typ I</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     SECTION 4: KREUZUNGS-TOOL
+════════════════════════════════════════════ -->
+<div id="s4" class="section">
+  <div class="sec-title">🔬 Kreuzungs-Tool</div>
+  <div class="sec-sub">Gib die Genotypen der Eltern ein und sieh das Erbquadrat!</div>
+
+  <div class="card">
+    <h2>⚙️ Kreuzung berechnen</h2>
+    <div class="cross-tool">
+      <div class="cross-row">
+        <label>Elternteil 1:</label>
+        <select id="p1a1"><option>A</option><option>a</option></select>
+        <select id="p1a2"><option>A</option><option>a</option></select>
+      </div>
+      <div class="cross-row">
+        <label>Elternteil 2:</label>
+        <select id="p2a1"><option>A</option><option>a</option></select>
+        <select id="p2a2"><option>A</option><option>a</option></select>
+      </div>
+      <div class="cross-row">
+        <label>Merkmal:</label>
+        <input type="text" id="merkmal1" placeholder="z.B. braune Augen" style="flex:1;min-width:130px;" />
+        <input type="text" id="merkmal2" placeholder="z.B. blaue Augen" style="flex:1;min-width:130px;" />
+      </div>
+      <button class="btn-primary" onclick="calcCross()">🧬 Erbquadrat berechnen</button>
+    </div>
+    <div id="cross-result"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     SECTION 5: QUIZ
+════════════════════════════════════════════ -->
+<div id="s5" class="section">
+  <div class="sec-title">✅ Wissenstest</div>
+  <div class="sec-sub">Teste dein Wissen über Vererbung!</div>
+  <div class="quiz-score">Dein Ergebnis: <span id="score-display">0</span> / <span id="total-display">0</span> richtig</div>
+  <div class="progress-bar-wrap"><div class="progress-bar" id="progress-bar" style="width:0%"></div></div>
+  <div id="quiz-container"></div>
+  <button class="btn-primary" onclick="resetQuiz()">🔄 Quiz neu starten</button>
+</div>
+
+</main>
+
+<script>
+// ── NAVIGATION ──
+function show(id) {
+  document.querySelectorAll('.section').forEach(function(s){ s.classList.remove('active'); });
+  document.querySelectorAll('#mainnav button').forEach(function(b){ b.classList.remove('active'); });
+  var t = document.getElementById(id);
+  if(t) t.classList.add('active');
+  var ab = document.querySelector('#mainnav button[data-target="'+id+'"]');
+  if(ab) ab.classList.add('active');
+}
+document.addEventListener('DOMContentLoaded', function() {
+  document.querySelectorAll('#mainnav button').forEach(function(btn) {
+    btn.addEventListener('click', function() { show(btn.getAttribute('data-target')); });
+  });
+});
+
+// ── KREUZUNGS-TOOL ──
+function calcCross() {
+  const p1 = [document.getElementById('p1a1').value, document.getElementById('p1a2').value];
+  const p2 = [document.getElementById('p2a1').value, document.getElementById('p2a2').value];
+  const m1 = document.getElementById('merkmal1').value || 'dominant';
+  const m2 = document.getElementById('merkmal2').value || 'rezessiv';
+
+  const combos = [];
+  for (let a of p1) for (let b of p2) {
+    const c = [a, b].sort((x,y) => x < y ? -1 : x > y ? 1 : 0).join('');
+    combos.push(c);
+  }
+
+  const counts = {};
+  combos.forEach(c => counts[c] = (counts[c]||0)+1);
+
+  const cellClass = (g) => {
+    if (g === 'AA') return 'dom';
+    if (g === 'aa') return 'rez';
+    return 'het';
+  };
+
+  const phenotype = (g) => {
+    if (g === 'aa') return m2;
+    return m1;
+  };
+
+  let html = `
+    <div style="margin-top:16px;">
+      <p style="font-weight:700;margin-bottom:12px;color:var(--accent);">Eltern: <strong>${p1.join('')}</strong> × <strong>${p2.join('')}</strong></p>
+      <div class="punnett-wrap">
+        <table class="punnett">
+          <tr><th></th><th>${p2[0]}</th><th>${p2[1]}</th></tr>
+          <tr>
+            <th>${p1[0]}</th>
+            <td class="${cellClass(combos[0])}">${combos[0]}</td>
+            <td class="${cellClass(combos[1])}">${combos[1]}</td>
+          </tr>
+          <tr>
+            <th>${p1[1]}</th>
+            <td class="${cellClass(combos[2])}">${combos[2]}</td>
+            <td class="${cellClass(combos[3])}">${combos[3]}</td>
+          </tr>
+        </table>
+      </div>
+      <div style="margin-top:14px;">
+        <p style="font-weight:700;margin-bottom:8px;">📊 Ergebnis:</p>
+  `;
+
+  const colors = { AA: 'green', Aa: 'orange', aa: 'pink' };
+  for (const [g, cnt] of Object.entries(counts)) {
+    html += `<p style="margin:4px 0;"><span class="tag ${colors[g]||'blue'}">${g}</span> → ${cnt*25}% · Phänotyp: <strong>${phenotype(g)}</strong></p>`;
+  }
+
+  // Phenotyp-Verhältnis
+  const domCount = combos.filter(c => c !== 'aa').length;
+  const rezCount = combos.filter(c => c === 'aa').length;
+  if (domCount > 0 && rezCount > 0)
+    html += `<div class="highlight orange" style="margin-top:10px;">Phänotyp-Verhältnis: <strong>${domCount} ${m1} : ${rezCount} ${m2}</strong></div>`;
+  else if (rezCount === 0)
+    html += `<div class="highlight" style="margin-top:10px;">Alle Nachkommen: <strong>${m1}</strong> (Uniformitätsregel!)</div>`;
+  else
+    html += `<div class="highlight pink" style="margin-top:10px;">Alle Nachkommen: <strong>${m2}</strong></div>`;
+
+  html += `</div></div>`;
+  document.getElementById('cross-result').innerHTML = html;
+}
+
+// ── QUIZ ──
+const questions = [
+  {
+    q: "Was versteht man unter dem Phänotyp?",
+    a: ["Das sichtbare Merkmal eines Organismus", "Die genetische Information eines Organismus", "Die Anzahl der Chromosomen", "Das Allel, das sich durchsetzt"],
+    c: 0,
+    ex: "Der Phänotyp ist das, was man tatsächlich sieht – z.B. braune Augen. Der Genotyp dagegen ist die genetische Information."
+  },
+  {
+    q: "Welcher Genotyp zeigt den rezessiven Phänotyp?",
+    a: ["AA", "Aa", "aA", "aa"],
+    c: 3,
+    ex: "Nur wenn beide Allele rezessiv sind (aa), kommt der rezessive Phänotyp zum Vorschein."
+  },
+  {
+    q: "Was sagt die 1. Mendelsche Regel (Uniformitätsregel)?",
+    a: ["Alle F1-Nachkommen sind gleich bei reinerbigen Eltern", "F2-Nachkommen spalten sich im Verhältnis 3:1 auf", "Gene werden unabhängig voneinander vererbt", "Alle Kinder sind krank"],
+    c: 0,
+    ex: "Die Uniformitätsregel: Bei der Kreuzung zweier reinerbiger Eltern sind alle F1-Nachkommen gleich (uniform)."
+  },
+  {
+    q: "Im welchem Verhältnis spalten sich die Phänotypen in der F2-Generation auf? (Bb × Bb)",
+    a: ["1:1", "1:2:1", "3:1", "2:1"],
+    c: 2,
+    ex: "Bei Bb × Bb entsteht das Phänotyp-Verhältnis 3 (dominant) : 1 (rezessiv)."
+  },
+  {
+    q: "Was ist ein heterozygoter Genotyp?",
+    a: ["Beide Allele sind gleich", "Beide Allele sind dominant", "Die Allele sind verschieden (z.B. Aa)", "Beide Allele sind rezessiv"],
+    c: 2,
+    ex: "Heterozygot bedeutet: die zwei Allele eines Gens sind verschieden, z.B. Aa. Homozygot wäre AA oder aa."
+  },
+  {
+    q: "Welchen Genotyp hat eine Frau, die Trägerin einer X-chromosomalen Erbkrankheit ist?",
+    a: ["X^r X^r", "X^R X^R", "X^R X^r", "X^r Y"],
+    c: 2,
+    ex: "Eine Trägerin (Konduktorin) hat ein gesundes und ein krankes X-Allel: X^R X^r. Sie ist selbst gesund, kann die Krankheit aber weitergeben."
+  },
+  {
+    q: "Welches Merkmal weist auf einen X-chromosomalen Erbgang hin?",
+    a: ["Gleich viele Männer und Frauen betroffen", "Söhne häufiger betroffen als Töchter", "Kranke Eltern, gesunde Kinder", "Jede Generation betroffen"],
+    c: 1,
+    ex: "Bei X-chromosomal-rezessivem Erbgang haben Männer (XY) kein zweites X als 'Ersatz' – daher erkranken sie viel häufiger."
+  },
+  {
+    q: "Eltern mit braunen Augen (Bb × Bb) bekommen ein Kind mit blauen Augen. Was stimmt?",
+    a: ["Das ist nicht möglich", "Das Kind ist homozygot rezessiv (bb)", "Das Kind hat einen Fehler im Erbgut", "Blaue Augen sind dominant"],
+    c: 1,
+    ex: "Beide Eltern sind heterozygot (Bb). Mit 25% Wahrscheinlichkeit bekommt das Kind bb → blaue Augen. Das ist normal!"
+  },
+  {
+    q: "Was wird NICHT vererbt?",
+    a: ["Blutgruppe", "Augenfarbe", "Muskeln durch Sport", "Erbkrankheiten"],
+    c: 2,
+    ex: "Erworbene Eigenschaften wie Muskeln, Narben oder Sprachkenntnisse werden NICHT vererbt. Nur genetische Informationen in den Keimzellen werden weitergegeben."
+  },
+  {
+    q: "Bei autosomal-rezessivem Erbgang: Wie viele der Kinder zweier Träger-Eltern (Mm × Mm) sind statistisch krank?",
+    a: ["0%", "25%", "50%", "100%"],
+    c: 1,
+    ex: "Bei Mm × Mm: MM (25%), Mm (50%), mm (25%). Nur mm ist krank → 25%."
+  },
+  {
+    q: "Was ist der Unterschied zwischen autosomal und gonosomal?",
+    a: ["Autosomal = Geschlechtschromosomen, gonosomal = Körperchromosomen", "Autosomal = Körperchromosomen, gonosomal = Geschlechtschromosomen", "Kein Unterschied", "Autosomal ist rezessiv, gonosomal ist dominant"],
+    c: 1,
+    ex: "Autosomal = Gen liegt auf einem Körperchromosom (Nr. 1–22). Gonosomal = Gen liegt auf einem Geschlechtschromosom (X oder Y)."
+  },
+  {
+    q: "Welche Nachkommen entstehen bei AA × aa?",
+    a: ["Alle AA", "Alle aa", "Alle Aa", "25% AA, 50% Aa, 25% aa"],
+    c: 2,
+    ex: "A × a ergibt immer Aa. Alle Nachkommen sind heterozygot → Uniformitätsregel!"
+  }
+];
+
+let answered = 0;
+let correct = 0;
+
+function buildQuiz() {
+  answered = 0; correct = 0;
+  document.getElementById('score-display').textContent = '0';
+  document.getElementById('total-display').textContent = questions.length;
+  document.getElementById('progress-bar').style.width = '0%';
+  const container = document.getElementById('quiz-container');
+  container.innerHTML = '';
+  questions.forEach((q, i) => {
+    const div = document.createElement('div');
+    div.className = 'quiz-q';
+    div.id = 'q' + i;
+    div.innerHTML = `
+      <div class="q-text"><span class="q-num">${i+1}</span>${q.q}</div>
+      <div class="answers">
+        ${q.a.map((ans, j) => `<button onclick="answer(${i},${j},this)">${ans}</button>`).join('')}
+      </div>
+      <div class="feedback" id="fb${i}"></div>
+    `;
+    container.appendChild(div);
+  });
+}
+
+function answer(qi, ai, btn) {
+  const q = questions[qi];
+  const qDiv = document.getElementById('q' + qi);
+  const btns = qDiv.querySelectorAll('.answers button');
+  const fb = document.getElementById('fb' + qi);
+  btns.forEach(b => b.disabled = true);
+  if (ai === q.c) {
+    btn.classList.add('correct');
+    fb.className = 'feedback show ok';
+    fb.textContent = '✅ Richtig! ' + q.ex;
+    correct++;
+  } else {
+    btn.classList.add('wrong');
+    btns[q.c].classList.add('correct');
+    fb.className = 'feedback show nope';
+    fb.textContent = '❌ Falsch. ' + q.ex;
+  }
+  answered++;
+  document.getElementById('score-display').textContent = correct;
+  document.getElementById('progress-bar').style.width = (answered / questions.length * 100) + '%';
+}
+
+function resetQuiz() { buildQuiz(); }
+
+buildQuiz();
+</script>
+</body>
+</html>
